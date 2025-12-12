@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Controle de Entradas e Saídas com Descrição</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 30px; }
+  input, button, select { padding: 5px; margin: 5px 0; }
+  table { border-collapse: collapse; width: 80%; margin-top: 20px; }
+  th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h2>Controle de Saldo com Saídas Detalhadas</h2>
+
+<label>Valor: R$</label>
+<input type="number" id="valorMovimento" step="0.01">
+
+<select id="tipoMovimento">
+  <option value="entrada">Adicionar</option>
+  <option value="saida">Usar</option>
+</select>
+
+<input type="text" id="descricao" placeholder="Descrição (opcional)">
+<button onclick="adicionarMovimento()">Confirmar</button>
+
+<h3>Saldo Atual: R$ <span id="saldoAtual">0.00</span></h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Tipo</th>
+      <th>Valor</th>
+      <th>Descrição</th>
+      <th>Saldo</th>
+    </tr>
+  </thead>
+  <tbody id="tabelaMovimentos"></tbody>
+</table>
+
+<script>
+let movimentos = [];
+let saldo = 0;
+
+function adicionarMovimento() {
+  const valor = parseFloat(document.getElementById('valorMovimento').value);
+  const tipo = document.getElementById('tipoMovimento').value;
+  const descricao = document.getElementById('descricao').value.trim();
+
+  if (isNaN(valor) || valor <= 0) {
+    alert("Digite um valor válido!");
+    return;
+  }
+
+  if (tipo === 'saida' && valor > saldo) {
+    alert("Saldo insuficiente!");
+    return;
+  }
+
+  // Atualiza saldo
+  saldo = tipo === 'entrada' ? saldo + valor : saldo - valor;
+
+  movimentos.push({ tipo, valor, descricao, saldoAtual: saldo });
+  atualizarTabela();
+
+  document.getElementById('valorMovimento').value = '';
+  document.getElementById('descricao').value = '';
+}
+
+function atualizarTabela() {
+  const tbody = document.getElementById('tabelaMovimentos');
+  tbody.innerHTML = '';
+
+  movimentos.forEach((mov, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${mov.tipo}</td>
+      <td>R$ ${mov.valor.toFixed(2)}</td>
+      <td>${mov.descricao || '-'}</td>
+      <td>R$ ${mov.saldoAtual.toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('saldoAtual').innerText = saldo.toFixed(2);
+}
+</script>
+
+</body>
+</html>
